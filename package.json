@@ -24,9 +24,11 @@
   "scripts": {
     "dev": "bun run src/index.ts",
     "typecheck": "bun check",
-    "build": "bun build src/index.ts --outfile dist/index.js --target bun --minify",
+    "build": "bun build src/index.ts --outfile dist/index.js --target bun",
+    "build:exe": "bun compile --aot --outfile dist/bun-releaser",
     "verify": "bun fmt && bun lint --fix && bun typecheck",
-    "prebuild": "bun verify"
+    "prebuild": "bun verify",
+    "prepublishOnly": "bun run build"
   },
   "dependencies": {
     "commander": "^15.1.0",
