@@ -4,8 +4,9 @@
 
 - `bun run src/index.ts` / `bun-releaser` — release CLI (default bump: `patch`)
 - `bun run src/index.ts minor` — bump minor (also `major`, `pre*`)
-- `bun run src/index.ts --yes` — bump, changelog, build without prompt, commit, push+tags
+- `bun run src/index.ts --yes` — bump, changelog, build+publish without prompts, commit, push+tags
 - `bun run src/index.ts --skip-build` — skip the build prompt/step
+- `bun run src/index.ts --skip-publish` — skip the publish prompt/step
 - `bun run build` — bundle CLI to `dist/index.js`
 - `bun run verify` — fmt + lint + typecheck
 - `bun typecheck` — TypeScript check
@@ -26,11 +27,13 @@
 
 - Needs a clean-enough git tree and push access; `git push` / `git push --tags` run at the end
 - `bun pm version` alone would commit+tag early — this CLI intentionally disables that so the release commit message is the changelog
-- Build is interactive (`prompt`) unless `--yes` or `--skip-build`
+- Build is interactive (`prompt`, default yes) unless `--yes` or `--skip-build`
+- Publish is interactive (`prompt`, default no) unless `--yes` or `--skip-publish`; runs `bun publish --access public`
+- `package.json` is currently `"private": true`, which blocks npm publish until flipped
 
 ## Current work
 
-- Initial release CLI: bump → changelog → optional build → commit → tag → push
+- Release CLI: bump → changelog → optional build → commit → tag → push → optional publish
 
 ## Learned preferences
 

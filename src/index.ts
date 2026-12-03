@@ -73,6 +73,14 @@ async function writeChangelog(): Promise<void> {
   console.log(`Wrote ${CHANGELOG_FILE}`);
 }
 
+function confirm(question: string, defaultYes: boolean): boolean {
+  const hint = defaultYes ? "Y/n" : "y/N";
+  const answer = prompt(`${question} [${hint}]`);
+  const normalized = (answer ?? "").trim().toLowerCase();
+  if (normalized === "") return defaultYes;
+  return normalized === "y" || normalized === "yes";
+}
+
 async function maybeBuild(
   skipBuild: boolean,
   assumeYes: boolean,
@@ -82,13 +90,7 @@ async function maybeBuild(
     return;
   }
 
-  let runBuild = assumeYes;
-  if (!assumeYes) {
-    const answer = prompt("Run `bun run build` now? [Y/n]");
-    const normalized = (answer ?? "y").trim().toLowerCase();
-    runBuild = normalized === "" || normalized === "y" || normalized === "yes";
-  }
-
+  const runBuild = assumeYes || confirm("Run `bun run build` now?", true);
   if (!runBuild) {
     console.log("Skipping build");
     return;
@@ -110,18 +112,40 @@ async function commitAndPush(version: string): Promise<void> {
   console.log(`Released ${tag}`);
 }
 
+async function maybePublish(
+  skipPublish: boolean,
+  assumeYes: boolean,
+): Promise<void> {
+  if (skipPublish) {
+    console.log("Skipping publish (--skip-publish)");
+    return;
+  }
+
+  const shouldPublish =
+    assumeYes || confirm("Publish with `bun publish --access public`?", false);
+  if (!shouldPublish) {
+    console.log("Skipping publish");
+    return;
+  }
+
+  console.log("Running `bun publish --access public`…");
+  await run(["bun", "publish", "--access", "public"]);
+  console.log("Published to npm");
+}
+
 async function main(): Promise<void> {
   program
     .name("bun-releaser")
     .version(pkg.version)
     .description(pkg.description)
     .argument("[bump]", `version bump (${BUMPS.join("|")})`, "patch")
-    .option("-y, --yes", "run build without prompting", false)
+    .option("-y, --yes", "run build and publish without prompting", false)
     .option("--skip-build", "skip the build step", false)
+    .option("--skip-publish", "skip the publish step", false)
     .action(
       async (
         bumpArg: string,
-        options: { yes: boolean; skipBuild: boolean },
+        options: { yes: boolean; skipBuild: boolean; skipPublish: boolean },
       ) => {
         if (!isBump(bumpArg)) {
           throw new Error(
@@ -133,6 +157,7 @@ async function main(): Promise<void> {
         await writeChangelog();
         await maybeBuild(options.skipBuild, options.yes);
         await commitAndPush(version);
+        await maybePublish(options.skipPublish, options.yes);
       },
     );
 

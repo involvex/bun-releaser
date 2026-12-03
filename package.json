@@ -17,7 +17,6 @@
   ],
   "module": "src/index.ts",
   "type": "module",
-  "private": true,
   "bin": {
     "bun-releaser": "src/index.ts"
   },
